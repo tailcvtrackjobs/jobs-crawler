@@ -1,0 +1,22 @@
+{
+  "name": "jobs-crawler",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nightly crawler that publishes normalized North American job postings as static JSON for the Search Jobs & Tailor Resume app.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "crawl": "tsx src/crawl.ts",
+    "discover": "tsx scripts/discover.ts",
+    "test": "tsx --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

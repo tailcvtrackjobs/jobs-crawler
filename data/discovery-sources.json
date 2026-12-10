@@ -1,0 +1,8 @@
+{
+  "_comment": "Public company lists the discover script may read. Each repo's license is checked through the GitHub API at run time and must be in allowedLicenses. Only company names, homepage domains and ATS board URLs are read from them.",
+  "allowedLicenses": ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "CC0-1.0", "Unlicense", "CC-BY-4.0", "0BSD"],
+  "sources": [
+    { "repo": "poteto/hiring-without-whiteboards", "path": "README.md" },
+    { "repo": "j-delaney/easy-application", "path": "README.md" }
+  ]
+}

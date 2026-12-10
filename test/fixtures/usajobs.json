@@ -1,0 +1,6 @@
+{"SearchResult":{"SearchResultCountAll":1,"SearchResultItems":[
+ {"MatchedObjectId":"812345","MatchedObjectDescriptor":{"PositionID":"VA-1","PositionTitle":"IT Specialist","PositionURI":"https://www.usajobs.gov:443/GetJob/ViewDetails/812345",
+  "PositionLocationDisplay":"Denver, Colorado","PositionLocation":[{"CityName":"Denver, Colorado","CountrySubDivisionCode":"Colorado","CountryCode":"United States"}],
+  "OrganizationName":"Veterans Health Administration","DepartmentName":"Department of Veterans Affairs","PublicationStartDate":"2026-12-01T00:00:00.0000",
+  "JobCategory":[{"Name":"Information Technology Management"}],"UserArea":{"Details":{"JobSummary":"Support <b>systems</b>.","TeleworkEligible":true}}}}
+]}}

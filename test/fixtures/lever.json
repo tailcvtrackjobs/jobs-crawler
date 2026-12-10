@@ -1,0 +1,7 @@
+[
+ {"id":"aaa-1","text":"Data Analyst","hostedUrl":"https://jobs.lever.co/beta/aaa-1","applyUrl":"https://jobs.lever.co/beta/aaa-1/apply","createdAt":1764547200000,
+  "categories":{"location":"Vancouver, British Columbia, Canada","team":"Analytics","department":"Data","commitment":"Full-time"},
+  "descriptionPlain":"Analyze things.\n","workplaceType":"hybrid","country":"CA"},
+ {"id":"aaa-2","text":"Support Specialist","hostedUrl":"https://jobs.lever.co/beta/aaa-2","createdAt":1764547200000,
+  "categories":{"location":"Remote","commitment":"Part-time"},"description":"<div>Help <b>customers</b></div>","workplaceType":"remote"}
+]

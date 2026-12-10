@@ -1,0 +1,5 @@
+{"jobs":[
+ {"id":"x1","title":"Product Manager","location":"New York","department":"Product","team":"Core","employmentType":"FullTime","publishedAt":"2026-11-30T00:00:00.000Z","isListed":true,"isRemote":false,"workplaceType":"OnSite","jobUrl":"https://jobs.ashbyhq.com/gamma/x1","applyUrl":"https://jobs.ashbyhq.com/gamma/x1/application","descriptionPlain":"Own the roadmap.","address":{"postalAddress":{"addressLocality":"New York","addressRegion":"NY","addressCountry":"United States"}}},
+ {"id":"x2","title":"Hidden","location":"Montréal","isListed":false,"jobUrl":"https://jobs.ashbyhq.com/gamma/x2"},
+ {"id":"x3","title":"ML Engineer","location":"Remote (Canada)","isRemote":true,"publishedAt":"2026-11-29T00:00:00.000Z","jobUrl":"https://jobs.ashbyhq.com/gamma/x3","descriptionHtml":"<p>Train models</p>","address":{"postalAddress":{"addressCountry":"Canada"}}}
+]}

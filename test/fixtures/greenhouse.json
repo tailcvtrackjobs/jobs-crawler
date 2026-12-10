@@ -1,0 +1,5 @@
+{"jobs":[
+ {"id":101,"title":"Sr. Software Engineer (Backend)","absolute_url":"https://boards.greenhouse.io/acme/jobs/101?gh_src=abc","updated_at":"2026-12-01T10:00:00-05:00","first_published":"2026-11-20T10:00:00-05:00","location":{"name":"Toronto, ON"},"content":"&lt;p&gt;Build &amp;amp; ship &lt;strong&gt;APIs&lt;/strong&gt;.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Go&lt;/li&gt;&lt;/ul&gt;","departments":[{"name":"Engineering"}]},
+ {"id":102,"title":"Account Executive","absolute_url":"https://boards.greenhouse.io/acme/jobs/102","updated_at":"2026-12-02T10:00:00Z","location":{"name":"Remote - US"},"content":"<p>Sell.</p>","departments":[]},
+ {"id":103,"title":"Designer","absolute_url":"https://boards.greenhouse.io/acme/jobs/103","updated_at":"2026-12-02T10:00:00Z","location":{"name":"London, United Kingdom"},"content":""}
+]}
