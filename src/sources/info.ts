@@ -9,4 +9,10 @@ export const SOURCES = [
     terms: 'https://developer.usajobs.gov/guides/terms-of-service',
     attribution: 'Source: USAJOBS (data.usajobs.gov). Unofficial copy, not endorsed by OPM; apply on the official announcement.',
   },
+  {
+    id: 'freehire',
+    name: 'freehire.me',
+    terms: 'https://freehire.me/terms#data-licence (API plan)',
+    attribution: null,
+  },
 ];

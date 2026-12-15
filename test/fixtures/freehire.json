@@ -1,0 +1,6 @@
+{"data":[
+ {"public_slug":"backend-engineer-acme-a1","title":"Sr. Backend Engineer","company":"Acme","company_slug":"acme","url":"https://boards.greenhouse.io/acme/jobs/1?gh_src=freehire","apply_url":"https://freehire.me/api/v1/go/backend-engineer-acme-a1?src=web","location":"Fort Worth","source":"greenhouse","team":"Engineering","description":"<p>Build <b>APIs</b>.</p>","countries":["us"],"cities":["Fort Worth"],"work_mode":"hybrid","employment_type":"full_time","skills":["go","postgresql"],"posted_at":"2026-12-12T10:00:00Z","created_at":"2026-12-12T11:00:00Z"},
+ {"public_slug":"nurse-texas-health-b2","title":"Registered Nurse","company":"Texas Health","url":"","apply_url":"https://freehire.me/api/v1/go/nurse-texas-health-b2?src=web","location":"Fort Worth, TX 76104","description":"Care.","countries":["us"],"cities":["Fort Worth"],"posted_at":null,"created_at":"2026-12-13T08:00:00Z"},
+ {"public_slug":"analyst-elsewhere-c3","title":"Analyst","company":"Other","url":"https://x.test/c3","location":"Fort Worth, Victoria","countries":["au"],"created_at":"2026-12-13T08:00:00Z"},
+ {"public_slug":"wrong-state-d4","title":"Clerk","company":"Other","url":"https://x.test/d4","location":"Fort Worth, Arkansas","countries":["us"],"created_at":"2026-12-13T08:00:00Z"}
+],"meta":{"total":4,"limit":100,"offset":0}}

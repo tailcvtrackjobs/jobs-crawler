@@ -1,0 +1,21 @@
+{
+  "_comment": "Cities in the US and Canada with more than 1 million people (city proper). US: Census Bureau Vintage 2024 estimates. Canada: 2021 Census. `name` is freehire's canonical city facet value (check with GET https://freehire.me/api/v1/geo/cities?q=...). `country` and `region` keep same-named cities elsewhere out (Ottawa IL, Edmonton GB, San Diego ES).",
+  "cities": [
+    { "name": "New York City", "country": "US", "region": "NY", "population": 8478072 },
+    { "name": "Los Angeles", "country": "US", "region": "CA", "population": 3878704 },
+    { "name": "Chicago", "country": "US", "region": "IL", "population": 2721308 },
+    { "name": "Houston", "country": "US", "region": "TX", "population": 2390125 },
+    { "name": "Phoenix", "country": "US", "region": "AZ", "population": 1673164 },
+    { "name": "Philadelphia", "country": "US", "region": "PA", "population": 1573916 },
+    { "name": "San Antonio", "country": "US", "region": "TX", "population": 1526656 },
+    { "name": "San Diego", "country": "US", "region": "CA", "population": 1404452 },
+    { "name": "Dallas", "country": "US", "region": "TX", "population": 1326087 },
+    { "name": "Jacksonville", "country": "US", "region": "FL", "population": 1009833 },
+    { "name": "Fort Worth", "country": "US", "region": "TX", "population": 1008106 },
+    { "name": "Toronto", "country": "CA", "region": "ON", "population": 2794356 },
+    { "name": "Montréal", "country": "CA", "region": "QC", "population": 1762949 },
+    { "name": "Calgary", "country": "CA", "region": "AB", "population": 1306784 },
+    { "name": "Ottawa", "country": "CA", "region": "ON", "population": 1017449 },
+    { "name": "Edmonton", "country": "CA", "region": "AB", "population": 1010899 }
+  ]
+}

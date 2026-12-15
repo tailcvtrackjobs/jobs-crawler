@@ -61,8 +61,8 @@ Jobs are sorted newest first (`postedAt`, falling back to `firstSeen`). Each job
 
 | Field | Type | Notes |
 |---|---|---|
-| `id` | string | Stable across runs. `"<source>:<board slug>:<posting id>"`, e.g. `greenhouse:stripe:123`; USAJOBS: `usajobs::<control number>`. |
-| `source` | `"greenhouse" \| "lever" \| "ashby" \| "usajobs"` | Where the copy came from. |
+| `id` | string | Stable across runs. `"<source>:<board slug>:<posting id>"`, e.g. `greenhouse:stripe:123`; USAJOBS: `usajobs::<control number>`; freehire: `freehire:<city>:<public slug>`. |
+| `source` | `"greenhouse" \| "lever" \| "ashby" \| "usajobs" \| "freehire"` | Where the copy came from. |
 | `company` | string | Employer name (for USAJOBS: the agency). |
 | `title` | string | As posted, whitespace collapsed. |
 | `titleNorm` | string | Lowercase, no accents or punctuation, parentheses removed, `sr`→`senior`, `jr`→`junior`, `ii`→`2`, … For matching and search. |
@@ -88,3 +88,4 @@ Jobs are sorted newest first (`postedAt`, falling back to `firstSeen`). Each job
 ## Changelog
 
 - **1** (2026-12): first version.
+- **1** (2026-12-14): added source `freehire` (an added value, so the version is unchanged). Its `tags` can also hold category, seniority and up to 8 skill slugs.

@@ -52,3 +52,24 @@ test('usajobs mapper', () => {
   assert.equal(a.description, 'Support systems.');
   assert.ok(a.tags.includes('usajobs'));
 });
+
+test('freehire mapper', async () => {
+  const { mapFreehire, freehireFeed } = await import('../src/sources/freehire.ts');
+  const city = { name: 'Fort Worth', country: 'US' as const, region: 'TX' };
+  const jobs = mapFreehire(fx('freehire'), city);
+  assert.equal(freehireFeed({ name: 'Montréal', country: 'CA', region: 'QC' }), 'freehire:montreal');
+  assert.equal(jobs.length, 2, 'drops the Australian and the Arkansas Fort Worth');
+  const [a, b] = jobs;
+  assert.equal(a.id, 'freehire:fort-worth:backend-engineer-acme-a1');
+  assert.equal(a.source, 'freehire');
+  assert.equal(a.url, 'https://boards.greenhouse.io/acme/jobs/1?gh_src=freehire');
+  assert.equal(a.titleNorm, 'senior backend engineer');
+  assert.deepEqual([a.city, a.region, a.country, a.remote], ['Fort Worth', 'TX', 'US', 'hybrid']);
+  assert.equal(a.description, 'Build APIs.');
+  assert.equal(a.postedAt, '2026-12-12T10:00:00.000Z');
+  assert.deepEqual(a.tags, ['engineering', 'full_time', 'go', 'postgresql']);
+  assert.equal(b.url, 'https://freehire.me/api/v1/go/nurse-texas-health-b2?src=web', 'falls back to apply_url');
+  assert.equal(b.postedAt, '2026-12-13T08:00:00.000Z', 'falls back to created_at');
+  assert.deepEqual([b.city, b.region, b.country], ['Fort Worth', 'TX', 'US']);
+  assert.ok(jobs.every(isNorthAmerican));
+});

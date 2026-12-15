@@ -36,6 +36,9 @@ Environment variables (all optional):
 | `PUBLISHED_URL` | the Pages URL | Where to download the previous run from |
 | `USAJOBS_KEY`, `USAJOBS_EMAIL` | unset | Enable USAJOBS (see below) |
 | `USAJOBS_MAX_PAGES` | `20` | 500 jobs per page (the API caps one query at 10,000) |
+| `FREEHIRE_API_TOKEN` | unset | Enable freehire.me (API plan key, `fhk_…`). In Actions it is an environment secret of `github-pages`. |
+| `FREEHIRE_PER_CITY` | `1000` | Newest jobs read per city, 100 per request (the API caps `offset + limit` at 10,000) |
+| `FREEHIRE_DAYS` | `14` | Only jobs freehire first recorded in the last N days (`open_within_days`) |
 
 Example of a quick test run in PowerShell:
 
@@ -72,9 +75,21 @@ Publishing jobs to a public site is redistribution, so the crawler only uses sou
 | Lever | `api.lever.co/v0/postings/{slug}?mode=json` | Public Postings API, documented for showing an employer's postings elsewhere. No key. | **Used** |
 | Ashby | `api.ashbyhq.com/posting-api/job-board/{slug}` | Public Job Postings API, documented for the same use. No key. | **Used** |
 | USAJOBS | `data.usajobs.gov/api/search` | [Terms of service](https://developer.usajobs.gov/guides/terms-of-service): public data may be copied, published and redistributed without prior approval. Attribution is requested: name USAJOBS as the source, link to the official announcement, and say the copy is unofficial. `manifest.json` carries this text in `sources[].attribution`. | **Optional**: runs only when the key secrets are set |
+| freehire.me | `freehire.me/api/v1/data/jobs/search` | [Data licence for API plans](https://freehire.me/terms#data-licence): with an API plan, postings may be stored and shown in our own product; raw data may not be resold or redistributed as a dataset or feed for other services. The `/data` endpoint returns the employer's original link. | **Optional**: runs only when `FREEHIRE_API_TOKEN` is set |
 | SmartRecruiters | `api.smartrecruiters.com/v1/companies/{id}/postings` | Public, but documented for building an employer's own career site. No terms found that allow third-party republishing. | Not used |
 | Workable | `apply.workable.com/api/v1/widget/accounts/{sub}` | The widget endpoint isn't documented for third parties, and no terms were found. | Not used |
 | Canada Job Bank open data | open.canada.ca | Open Government Licence – Canada, which allows republishing with attribution. But it is a monthly historical CSV with no apply links, so it is useless for a daily live feed. | Not used (revisit if a live feed appears) |
+
+### freehire.me
+
+The cities are in `data/freehire-cities.json`: every US and Canadian city with more than 1 million people (city proper; US Census 2024 estimates, Canada 2021 Census). freehire has no population filter, so the list is kept by hand. Edit it to add or drop cities.
+
+For each city the crawler calls `GET /api/v1/data/jobs/search?cities=<name>&sort=created_at&order=desc&open_within_days=14&limit=100&offset=…` with `Authorization: Bearer $FREEHIRE_API_TOKEN`, raising `offset` by 100 until it has `FREEHIRE_PER_CITY` jobs or the results run out. Two cities are read at once, with 100 ms between requests (about 600 a minute, half the plan's 1,200). A run makes about 160 requests.
+
+- Each city is its own feed (`freehire:<city>`), so liveness works as for a board: a job that leaves the city's newest-N window or closes is dropped on its 2nd miss.
+- A response with `meta.ignored_params` is refused. freehire ignores unknown parameters, so a typo would otherwise return the whole catalogue.
+- Same-named cities elsewhere (Ottawa IL, San Diego ES) are dropped by the posting's `countries` and parsed state.
+- In dedup an employer's own ATS copy wins over the freehire copy (rank: ATS < USAJOBS < freehire).
 
 Never used: HTML scraping of job boards (Indeed, LinkedIn, Glassdoor and similar) or of Workday and iCIMS pages.
 
@@ -104,6 +119,7 @@ src/dedupe.ts           duplicate merging
 src/state.ts            firstSeen / liveness across runs
 src/output.ts           sharding, gzip, sha256
 src/sources/*.ts        one mapper per source
+data/freehire-cities.json  cities read from freehire.me
 scripts/discover.ts     grows data/companies.json
 test/                   node:test tests with synthetic fixtures
 ```

@@ -1,7 +1,7 @@
 export const SCHEMA_VERSION = 1;
 
 export type Ats = 'greenhouse' | 'lever' | 'ashby';
-export type Source = Ats | 'usajobs';
+export type Source = Ats | 'usajobs' | 'freehire';
 export type Remote = 'remote' | 'hybrid' | 'onsite' | null;
 
 export type CompanyBoard = { ats: Ats; slug: string; name: string };

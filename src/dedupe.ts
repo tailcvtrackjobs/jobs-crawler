@@ -2,7 +2,7 @@ import { canonicalUrl, contentKey } from './normalize.ts';
 import type { Job, Source } from './types.ts';
 
 // Lower is better: the employer's own ATS copy wins over aggregated copies.
-const RANK: Record<Source, number> = { greenhouse: 0, lever: 0, ashby: 0, usajobs: 1 };
+const RANK: Record<Source, number> = { greenhouse: 0, lever: 0, ashby: 0, usajobs: 1, freehire: 2 };
 
 const earliest = (a: string | null, b: string | null) => (!a ? b : !b ? a : a < b ? a : b);
 const latest = (a: string, b: string) => (a > b ? a : b);

@@ -13,6 +13,7 @@ import { fetchGreenhouse } from './sources/greenhouse.ts';
 import { fetchLever } from './sources/lever.ts';
 import { fetchAshby } from './sources/ashby.ts';
 import { fetchUsaJobs } from './sources/usajobs.ts';
+import { fetchFreehireCity, freehireFeed, type FreehireCity } from './sources/freehire.ts';
 import { SCHEMA_VERSION, type CompanyBoard, type Job, type RawJob } from './types.ts';
 import { SOURCES } from './sources/info.ts';
 
@@ -91,6 +92,25 @@ async function main() {
     }
   } else console.log('usajobs: skipped (USAJOBS_KEY / USAJOBS_EMAIL not set)');
 
+  if (env.FREEHIRE_API_TOKEN) {
+    const { cities } = JSON.parse(await readFile('data/freehire-cities.json', 'utf8')) as { cities: FreehireCity[] };
+    const perCity = Number(env.FREEHIRE_PER_CITY ?? 1000);
+    const days = Number(env.FREEHIRE_DAYS ?? 14);
+    let total = 0;
+    await mapPool(cities, 2, async (c) => {
+      try {
+        const jobs = await fetchFreehireCity(env.FREEHIRE_API_TOKEN!, c, perCity, days);
+        okFeeds.add(freehireFeed(c));
+        total += jobs.length;
+        raw.push(...jobs.filter(isNorthAmerican));
+        console.log(`  freehire ${c.name}: ${jobs.length} jobs`);
+      } catch (e) {
+        console.warn(`  freehire ${c.name} failed: ${(e as Error).message}`);
+      }
+    });
+    console.log(`freehire: ${total} jobs from ${cities.length} cities`);
+  } else console.log('freehire: skipped (FREEHIRE_API_TOKEN not set)');
+
   console.log(`north american this run: ${raw.length} of ${stats.fetched} fetched`);
   const merged = mergeRuns(prev.jobs, prev.misses, raw, { now, okFeeds, maxAgeDays: Number(env.MAX_AGE_DAYS ?? 60) });
   const jobs = dedupe(merged.jobs);
@@ -112,7 +132,8 @@ async function main() {
     counts,
     files: built.map((b) => b.file),
     stateFile: 'state.json.gz',
-    sources: SOURCES.filter((s) => s.id !== 'usajobs' || okFeeds.has('usajobs')),
+    sources: SOURCES.filter((s) =>
+      s.id === 'usajobs' ? okFeeds.has('usajobs') : s.id === 'freehire' ? [...okFeeds].some((f) => f.startsWith('freehire:')) : true),
     run: { boards: boards.length, ...stats, durationSec: Math.round((Date.now() - started) / 1000) },
   };
   await writeFile(join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2));
@@ -123,7 +144,7 @@ async function main() {
 const INDEX_HTML = `<!doctype html><meta charset="utf-8"><title>TailCV jobs feed</title>
 <p>Static job feed for the <em>Search Jobs &amp; Tailor Resume</em> app. Start at <a href="manifest.json">manifest.json</a>.</p>
 <p>Postings come from employers' public Greenhouse, Lever and Ashby job boards and, when enabled, from USAJOBS
-(an unofficial copy, not endorsed by OPM). Each job links to its original posting. Contact: tailcvtrackjobs at gmail.com.</p>`;
+(an unofficial copy, not endorsed by OPM) and the freehire.me API. Each job links to its original posting. Contact: tailcvtrackjobs at gmail.com.</p>`;
 
 main().catch((e) => {
   console.error(e);

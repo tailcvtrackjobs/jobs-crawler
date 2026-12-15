@@ -18,6 +18,9 @@ jobs:
   crawl:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # FREEHIRE_API_TOKEN is an environment secret of github-pages, so this job must join that
+    # environment to read it (the environment only allows the main branch).
+    environment: github-pages
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,6 +35,9 @@ jobs:
           CRAWL_BUDGET_MIN: '20'
           USAJOBS_KEY: ${{ secrets.USAJOBS_KEY }}
           USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL }}
+          FREEHIRE_API_TOKEN: ${{ secrets.FREEHIRE_API_TOKEN }}
+          FREEHIRE_PER_CITY: '1000'
+          FREEHIRE_DAYS: '14'
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
