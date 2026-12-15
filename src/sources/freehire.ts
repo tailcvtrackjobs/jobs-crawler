@@ -89,7 +89,7 @@ export async function fetchFreehireCity(token: string, city: FreehireCity, max: 
       limit: String(pageSize),
       offset: String(offset),
     });
-    const page = await getJson<FreehirePage>(`${FREEHIRE_API}/data/jobs/search?${q}`, {
+    const page = await getJson<FreehirePage>(`${FREEHIRE_API}/jobs/search?${q}`, {
       headers: { Authorization: `Bearer ${token}` },
       hostGapMs: 100, // 1,200 requests/minute on the API plan; 100 ms keeps us at half of that
       timeoutMs: 60_000,
