@@ -3,6 +3,12 @@ import { gzipSync } from 'node:zlib';
 import { SCHEMA_VERSION, type Job } from './types.ts';
 
 export const MAX_GZ_BYTES = 4_500_000;
+/**
+ * A Canadian or US bucket over this size (gzipped) is split by province/state, so the app reads only
+ * the user's region (a Montreal search no longer downloads all of Canada). Remote is never split
+ * below MAX_GZ_BYTES: every search reads all of it.
+ */
+export const REGION_SPLIT_BYTES = 1_500_000;
 
 export type ShardFile = {
   name: string;
@@ -41,15 +47,16 @@ function chunk(base: string, bucket: string, regions: string[] | null, jobs: Job
 }
 
 /**
- * Shard jobs into jobs-ca / jobs-us / jobs-remote. A bucket over `max` bytes gzipped is split by
- * region (province/state; remote by country), and a region still too big is split into numbered parts.
+ * Shard jobs into jobs-ca / jobs-us / jobs-remote. A ca/us bucket over `regionSplit` bytes gzipped
+ * (remote: over `max`) is split by region (province/state; remote by country), and a region still
+ * over `max` is split into numbered parts.
  */
-export function shard(jobs: Job[], generatedAt: string, max = MAX_GZ_BYTES): Built[] {
+export function shard(jobs: Job[], generatedAt: string, max = MAX_GZ_BYTES, regionSplit = REGION_SPLIT_BYTES): Built[] {
   const out: Built[] = [];
   for (const bucket of ['ca', 'us', 'remote']) {
     const inBucket = jobs.filter((j) => bucketOf(j) === bucket);
     const whole = build(`jobs-${bucket}.json.gz`, bucket, null, inBucket, generatedAt);
-    if (whole.data.length <= max) {
+    if (whole.data.length <= (bucket === 'remote' ? max : Math.min(max, regionSplit))) {
       out.push(whole);
       continue;
     }

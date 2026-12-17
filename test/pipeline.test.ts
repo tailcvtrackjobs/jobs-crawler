@@ -93,3 +93,15 @@ test('shard splits by bucket, then region, with sha256 and sizes', () => {
   assert.deepEqual(split.map((b) => b.file.name), ['jobs-ca-on.json.gz', 'jobs-us-ca.json.gz', 'jobs-us-ny.json.gz', 'jobs-remote-any.json.gz']);
   assert.deepEqual(split[1].file.regions, ['CA']);
 });
+
+test('ca and us split by region above the region threshold, remote only above the max', () => {
+  const jobs = [
+    job({ id: 'a', country: 'CA', region: 'ON' }),
+    job({ id: 'b', country: 'CA', region: 'QC' }),
+    job({ id: 'd', country: null, remote: 'remote' }),
+  ];
+  // Region threshold 100 bytes, max 4.5 MB: ca splits by province, the small remote bucket stays whole.
+  const out = shard(jobs, '2026-12-09T06:00:00.000Z', undefined, 100);
+  assert.deepEqual(out.map((b) => b.file.name), ['jobs-ca-on.json.gz', 'jobs-ca-qc.json.gz', 'jobs-remote.json.gz']);
+  assert.deepEqual(out.map((b) => b.file.regions), [['ON'], ['QC'], null]);
+});

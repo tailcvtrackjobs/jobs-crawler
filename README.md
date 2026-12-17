@@ -100,7 +100,7 @@ Never used: HTML scraping of job boards (Indeed, LinkedIn, Glassdoor and similar
 - **Normalization.** One schema (see [docs/SCHEMA.md](docs/SCHEMA.md)). HTML is turned into plain text by `src/html.ts`, a port of the app's `src/core/jobs/html.ts`. Locations are parsed into city, province/state and ISO country, including strings like "Remote - Canada", "US-Remote" and "Toronto, ON, CA".
 - **Dedup.** Jobs are merged first by canonical URL (https, no `www`, no tracking parameters, no fragment), then by a hash of normalized company + title + city. The direct ATS copy wins.
 - **Liveness.** State comes from the previous published run (`state.json.gz` holds miss counts). `firstSeen` is preserved. A job missing from a feed that answered is dropped on its 2nd miss. A job whose feed keeps failing is dropped after 7 days. Anything posted or first seen more than 60 days ago is dropped.
-- **Output.** `jobs-ca.json.gz`, `jobs-us.json.gz` and `jobs-remote.json.gz`. A bucket over 4.5 MB gzipped is split by province or state (`jobs-us-ny.json.gz`), and a region still too large is split into numbered parts. `manifest.json` lists each file with its count, size and sha256.
+- **Output.** `jobs-ca.json.gz`, `jobs-us.json.gz` and `jobs-remote.json.gz`. A Canadian or US bucket over 1.5 MB gzipped is split by province or state (`jobs-ca-on.json.gz`, `jobs-us-ny.json.gz`) so the app reads only its region; the remote bucket is split by country only above 4.5 MB, and a region still over 4.5 MB is split into numbered parts. `manifest.json` lists each file with its count, size and sha256.
 
 ## GitHub Actions
 
