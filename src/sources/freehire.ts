@@ -1,6 +1,7 @@
 // freehire.me Jobs API (https://freehire.me/docs/api), original-links endpoint of the paid API plan.
 // Optional: runs only when FREEHIRE_API_TOKEN is set. For each city in data/freehire-cities.json it
-// reads the newest postings (sort=created_at desc), 100 per request with offset pagination.
+// reads the newest postings of each slice in data/freehire-slices.json (tech, healthcare,
+// management…), sort=created_at desc, 100 per request with offset pagination.
 import { getJson } from '../http.ts';
 import { descriptionFromHtml, makeJob, toIso } from '../normalize.ts';
 import type { RawJob, Remote } from '../types.ts';
@@ -10,6 +11,11 @@ export const FREEHIRE_API = 'https://freehire.me/api/v1';
 export const PAGE = 100;
 /** API rule: offset + limit ≤ 10000. */
 export const MAX_WINDOW = 10_000;
+
+/** A named set of freehire filters (comma = any of), e.g. { category: "healthcare" }. */
+export type FreehireSlice = { name: string; params: Record<string, string> };
+/** The API allows 2 requests per second for calls that carry `offset`; stay just under it. */
+export const REQUEST_GAP_MS = 550;
 
 export type FreehireCity = { name: string; country: 'US' | 'CA'; region: string; city?: string; population?: number };
 
@@ -71,36 +77,56 @@ export function mapFreehire(page: FreehirePage, city: FreehireCity): RawJob[] {
   return out;
 }
 
+/** Query string of one page: the city, the slice's filters, newest first, first recorded within `days`. */
+export function pageQuery(city: FreehireCity, slice: FreehireSlice, days: number, offset: number, pageSize: number): string {
+  return new URLSearchParams({
+    ...slice.params,
+    cities: city.name,
+    sort: 'created_at',
+    order: 'desc',
+    open_within_days: String(days),
+    limit: String(pageSize),
+    offset: String(offset),
+  }).toString();
+}
+
+export type GetPage = (query: string) => Promise<FreehirePage>;
+
+const apiGet = (token: string): GetPage => (query) =>
+  getJson<FreehirePage>(`${FREEHIRE_API}/jobs/search?${query}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    hostGapMs: REQUEST_GAP_MS,
+    timeoutMs: 60_000,
+  });
+
 /**
- * Newest postings in one city, at most `max` (capped at the API's 10,000-row window), first recorded
- * by freehire within `days`. Throws on any request failure, so a partly read city counts as failed
- * and its jobs from the previous run are kept rather than counted as missing.
+ * Newest postings in one city: each slice is read up to `perSlice` rows (capped at the API's
+ * 10,000-row window), first recorded by freehire within `days`; a posting in two slices is kept once.
+ * Throws on any request failure, so a partly read city counts as failed and its jobs from the
+ * previous run are kept rather than counted as missing.
  */
-export async function fetchFreehireCity(token: string, city: FreehireCity, max: number, days: number): Promise<RawJob[]> {
-  const out: RawJob[] = [];
-  const limit = Math.min(max, MAX_WINDOW);
-  for (let offset = 0; offset < limit; offset += PAGE) {
-    const pageSize = Math.min(PAGE, limit - offset);
-    const q = new URLSearchParams({
-      cities: city.name,
-      sort: 'created_at',
-      order: 'desc',
-      open_within_days: String(days),
-      limit: String(pageSize),
-      offset: String(offset),
-    });
-    const page = await getJson<FreehirePage>(`${FREEHIRE_API}/jobs/search?${q}`, {
-      headers: { Authorization: `Bearer ${token}` },
-      hostGapMs: 100, // 1,200 requests/minute on the API plan; 100 ms keeps us at half of that
-      timeoutMs: 60_000,
-    });
-    // An ignored parameter silently widens the search to the whole catalogue: refuse the answer.
-    if (page.meta?.ignored_params?.length || page.meta?.ignored_values) {
-      throw new Error(`freehire ignored ${JSON.stringify(page.meta.ignored_params ?? page.meta.ignored_values)}`);
+export async function fetchFreehireCity(
+  token: string,
+  city: FreehireCity,
+  slices: FreehireSlice[],
+  perSlice: number,
+  days: number,
+  get: GetPage = apiGet(token),
+): Promise<RawJob[]> {
+  const out = new Map<string, RawJob>();
+  const limit = Math.min(perSlice, MAX_WINDOW);
+  for (const slice of slices) {
+    for (let offset = 0; offset < limit; offset += PAGE) {
+      const pageSize = Math.min(PAGE, limit - offset);
+      const page = await get(pageQuery(city, slice, days, offset, pageSize));
+      // An ignored parameter silently widens the search to the whole catalogue: refuse the answer.
+      if (page.meta?.ignored_params?.length || page.meta?.ignored_values) {
+        throw new Error(`freehire ignored ${JSON.stringify(page.meta.ignored_params ?? page.meta.ignored_values)} (slice ${slice.name})`);
+      }
+      const rows = page.data ?? [];
+      for (const j of mapFreehire(page, city)) out.set(j.id, out.get(j.id) ?? j);
+      if (rows.length < pageSize || (page.meta?.total ?? Infinity) <= offset + rows.length) break;
     }
-    const rows = page.data ?? [];
-    out.push(...mapFreehire(page, city));
-    if (rows.length < pageSize || (page.meta?.total ?? Infinity) <= offset + rows.length) break;
   }
-  return out;
+  return [...out.values()];
 }

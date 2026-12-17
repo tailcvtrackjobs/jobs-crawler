@@ -1,0 +1,29 @@
+{
+  "_comment": "Query slices run for every city in freehire-cities.json. Each is a set of freehire filters (comma = any of). A city is read slice by slice, newest first, up to FREEHIRE_PER_SLICE rows each, so one large category cannot push the others out of the 10,000-row window. Overlaps are merged by posting. Category values: see https://freehire.me/docs/api (Facets).",
+  "slices": [
+    {
+      "name": "tech",
+      "params": {
+        "category": "software_engineering,backend,frontend,fullstack,mobile,devops,sre,network_engineering,system_administration,telecommunications_engineering,it_support,data_engineering,data_science,data_analytics,ml_ai,ai_engineering,qa,security,hardware,embedded,blockchain,architecture,solutions_engineering"
+      }
+    },
+    {
+      "name": "healthcare",
+      "params": {
+        "category": "healthcare"
+      }
+    },
+    {
+      "name": "management",
+      "params": {
+        "role_type": "people_manager"
+      }
+    },
+    {
+      "name": "business",
+      "params": {
+        "category": "project_management,product,operations,business_analysis"
+      }
+    }
+  ]
+}

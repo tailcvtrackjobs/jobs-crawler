@@ -37,8 +37,10 @@ Environment variables (all optional):
 | `USAJOBS_KEY`, `USAJOBS_EMAIL` | unset | Enable USAJOBS (see below) |
 | `USAJOBS_MAX_PAGES` | `20` | 500 jobs per page (the API caps one query at 10,000) |
 | `FREEHIRE_API_TOKEN` | unset | Enable freehire.me (API plan key, `fhk_…`). In Actions it is an environment secret of `github-pages`. |
-| `FREEHIRE_PER_CITY` | `1000` | Newest jobs read per city, 100 per request (the API caps `offset + limit` at 10,000) |
-| `FREEHIRE_DAYS` | `14` | Only jobs freehire first recorded in the last N days (`open_within_days`) |
+| `FREEHIRE_PER_SLICE` | `500` | Newest jobs read per city and slice (tech, healthcare, management, business: `data/freehire-slices.json`), 100 per request (the API caps `offset + limit` at 10,000) |
+| `FREEHIRE_DAYS` | `30` | Only jobs freehire first recorded in the last N days (`open_within_days`) |
+| `FREEHIRE_BUDGET_MIN` | `12` | Stop starting new cities after this many minutes of freehire reading (the API allows about 2 requests/second) |
+| `BOARD_MAX_AGE_DAYS` | `180` | A job still on its employer's Greenhouse/Lever/Ashby board is kept this long; `MAX_AGE_DAYS` (60) still applies to freehire and USAJOBS copies |
 
 Example of a quick test run in PowerShell:
 
@@ -82,9 +84,9 @@ Publishing jobs to a public site is redistribution, so the crawler only uses sou
 
 ### freehire.me
 
-The cities are in `data/freehire-cities.json`: every US and Canadian city with more than 1 million people (city proper; US Census 2024 estimates, Canada 2021 Census). freehire has no population filter, so the list is kept by hand. Edit it to add or drop cities.
+The cities are in `data/freehire-cities.json`: first every US and Canadian city with more than 1 million people (city proper; US Census 2024 estimates, Canada 2021 Census), then tech and healthcare hubs. The list is read in order, so the biggest cities come first if the time budget runs out. freehire has no population filter, so the list is kept by hand. The queries per city are the slices in `data/freehire-slices.json` (tech, healthcare, people managers, project/product/business roles); each slice has its own 10,000-row window, so one big category cannot push the others out. Edit it to add or drop cities.
 
-For each city the crawler calls `GET /api/v1/data/jobs/search?cities=<name>&sort=created_at&order=desc&open_within_days=14&limit=100&offset=…` with `Authorization: Bearer $FREEHIRE_API_TOKEN`, raising `offset` by 100 until it has `FREEHIRE_PER_CITY` jobs or the results run out. Two cities are read at once, with 100 ms between requests (about 600 a minute, half the plan's 1,200). A run makes about 160 requests.
+For each city the crawler calls `GET /api/v1/data/jobs/search?cities=<name>&sort=created_at&order=desc&<slice filters>&open_within_days=30&limit=100&offset=…` with `Authorization: Bearer $FREEHIRE_API_TOKEN`, raising `offset` by 100 until it has `FREEHIRE_PER_SLICE` jobs per slice or the results run out. Requests to freehire are spaced 550 ms apart (about 1.8 a second): requests that carry `offset` are limited to 2 a second per IP, whatever the plan. A run makes about 160 requests.
 
 - Each city is its own feed (`freehire:<city>`), so liveness works as for a board: a job that leaves the city's newest-N window or closes is dropped on its 2nd miss.
 - A response with `meta.ignored_params` is refused. freehire ignores unknown parameters, so a typo would otherwise return the whole catalogue.
@@ -120,6 +122,7 @@ src/state.ts            firstSeen / liveness across runs
 src/output.ts           sharding, gzip, sha256
 src/sources/*.ts        one mapper per source
 data/freehire-cities.json  cities read from freehire.me
+data/freehire-slices.json  query slices per city (tech, healthcare, management, business)
 scripts/discover.ts     grows data/companies.json
 test/                   node:test tests with synthetic fixtures
 ```

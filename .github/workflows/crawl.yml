@@ -36,8 +36,9 @@ jobs:
           USAJOBS_KEY: ${{ secrets.USAJOBS_KEY }}
           USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL }}
           FREEHIRE_API_TOKEN: ${{ secrets.FREEHIRE_API_TOKEN }}
-          FREEHIRE_PER_CITY: '1000'
-          FREEHIRE_DAYS: '14'
+          FREEHIRE_PER_SLICE: '500'
+          FREEHIRE_DAYS: '30'
+          FREEHIRE_BUDGET_MIN: '12'
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

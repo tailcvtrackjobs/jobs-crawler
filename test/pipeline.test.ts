@@ -66,15 +66,26 @@ test('liveness: firstSeen kept, misses counted only for feeds that answered, dro
   assert.deepEqual(r.misses, { 'greenhouse:acme:2': 1 });
 });
 
-test('liveness: jobs older than 60 days or stale for a week are dropped', () => {
+test('liveness: jobs older than the age limit or stale for a week are dropped', () => {
   const now = '2026-12-09T06:00:00.000Z';
   const r = mergeRuns(
     [job({ id: 'lever:down:1', lastSeen: '2026-11-20T00:00:00.000Z' })],
     {},
     [raw({ id: 'greenhouse:a:1', postedAt: '2026-09-01T00:00:00.000Z' }), raw({ id: 'greenhouse:a:2', postedAt: '2026-11-01T00:00:00.000Z' })],
-    { now, okFeeds: new Set(['greenhouse:a']) },
+    { now, okFeeds: new Set(['greenhouse:a']), boardMaxAgeDays: 60 }, // same limit for boards: the old 60-day rule
   );
   assert.deepEqual(r.jobs.map((j) => j.id), ['greenhouse:a:2']);
+});
+
+test('an old posting stays while it is on the employer board, but an aggregated copy goes', () => {
+  const now = '2026-12-09T06:00:00.000Z';
+  const old = '2026-08-01T00:00:00.000Z'; // 130 days
+  const r = mergeRuns([], {}, [
+    raw({ id: 'lever:a:1', source: 'lever', postedAt: old }),
+    raw({ id: 'freehire:x:2', source: 'freehire', postedAt: old }),
+    raw({ id: 'ashby:a:3', source: 'ashby', postedAt: '2025-01-01T00:00:00.000Z' }),
+  ], { now, okFeeds: new Set() });
+  assert.deepEqual(r.jobs.map((j) => j.id), ['lever:a:1']);
 });
 
 test('shard splits by bucket, then region, with sha256 and sizes', () => {

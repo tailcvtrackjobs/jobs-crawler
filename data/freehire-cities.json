@@ -1,21 +1,346 @@
 {
-  "_comment": "Cities in the US and Canada with more than 1 million people (city proper). US: Census Bureau Vintage 2024 estimates. Canada: 2021 Census. `name` is freehire's canonical city facet value (check with GET https://freehire.me/api/v1/geo/cities?q=...). `country` and `region` keep same-named cities elsewhere out (Ottawa IL, Edmonton GB, San Diego ES).",
+  "_comment": "Cities read from freehire, biggest first (the crawl budget stops at the end of the list). The first 16 are the US and Canadian cities with more than 1 million people (US Census 2024, Canada 2021 Census); the rest are tech and healthcare hubs. `name` is freehire's canonical city facet value (check with GET https://freehire.me/api/v1/geo/cities?q=...). `country` and `region` keep same-named cities elsewhere out (Ottawa IL, Edmonton GB, San Jose CR). Left out on purpose because the facet mixes countries or returns another city's jobs: Waterloo, Victoria, London, Hamilton, Cambridge, Laval, Surrey. Checked 2026-12-16.",
   "cities": [
-    { "name": "New York City", "country": "US", "region": "NY", "population": 8478072 },
-    { "name": "Los Angeles", "country": "US", "region": "CA", "population": 3878704 },
-    { "name": "Chicago", "country": "US", "region": "IL", "population": 2721308 },
-    { "name": "Houston", "country": "US", "region": "TX", "population": 2390125 },
-    { "name": "Phoenix", "country": "US", "region": "AZ", "population": 1673164 },
-    { "name": "Philadelphia", "country": "US", "region": "PA", "population": 1573916 },
-    { "name": "San Antonio", "country": "US", "region": "TX", "population": 1526656 },
-    { "name": "San Diego", "country": "US", "region": "CA", "population": 1404452 },
-    { "name": "Dallas", "country": "US", "region": "TX", "population": 1326087 },
-    { "name": "Jacksonville", "country": "US", "region": "FL", "population": 1009833 },
-    { "name": "Fort Worth", "country": "US", "region": "TX", "population": 1008106 },
-    { "name": "Toronto", "country": "CA", "region": "ON", "population": 2794356 },
-    { "name": "Montréal", "country": "CA", "region": "QC", "population": 1762949 },
-    { "name": "Calgary", "country": "CA", "region": "AB", "population": 1306784 },
-    { "name": "Ottawa", "country": "CA", "region": "ON", "population": 1017449 },
-    { "name": "Edmonton", "country": "CA", "region": "AB", "population": 1010899 }
+    {
+      "name": "New York City",
+      "country": "US",
+      "region": "NY",
+      "population": 8478072
+    },
+    {
+      "name": "Los Angeles",
+      "country": "US",
+      "region": "CA",
+      "population": 3878704
+    },
+    {
+      "name": "Chicago",
+      "country": "US",
+      "region": "IL",
+      "population": 2721308
+    },
+    {
+      "name": "Houston",
+      "country": "US",
+      "region": "TX",
+      "population": 2390125
+    },
+    {
+      "name": "Phoenix",
+      "country": "US",
+      "region": "AZ",
+      "population": 1673164
+    },
+    {
+      "name": "Philadelphia",
+      "country": "US",
+      "region": "PA",
+      "population": 1573916
+    },
+    {
+      "name": "San Antonio",
+      "country": "US",
+      "region": "TX",
+      "population": 1526656
+    },
+    {
+      "name": "San Diego",
+      "country": "US",
+      "region": "CA",
+      "population": 1404452
+    },
+    {
+      "name": "Dallas",
+      "country": "US",
+      "region": "TX",
+      "population": 1326087
+    },
+    {
+      "name": "Jacksonville",
+      "country": "US",
+      "region": "FL",
+      "population": 1009833
+    },
+    {
+      "name": "Fort Worth",
+      "country": "US",
+      "region": "TX",
+      "population": 1008106
+    },
+    {
+      "name": "Toronto",
+      "country": "CA",
+      "region": "ON",
+      "population": 2794356
+    },
+    {
+      "name": "Montréal",
+      "country": "CA",
+      "region": "QC",
+      "population": 1762949
+    },
+    {
+      "name": "Calgary",
+      "country": "CA",
+      "region": "AB",
+      "population": 1306784
+    },
+    {
+      "name": "Ottawa",
+      "country": "CA",
+      "region": "ON",
+      "population": 1017449
+    },
+    {
+      "name": "Edmonton",
+      "country": "CA",
+      "region": "AB",
+      "population": 1010899
+    },
+    {
+      "name": "San Francisco",
+      "country": "US",
+      "region": "CA"
+    },
+    {
+      "name": "San Jose",
+      "country": "US",
+      "region": "CA"
+    },
+    {
+      "name": "Seattle",
+      "country": "US",
+      "region": "WA"
+    },
+    {
+      "name": "Austin",
+      "country": "US",
+      "region": "TX"
+    },
+    {
+      "name": "Boston",
+      "country": "US",
+      "region": "MA"
+    },
+    {
+      "name": "Washington",
+      "country": "US",
+      "region": "DC"
+    },
+    {
+      "name": "Atlanta",
+      "country": "US",
+      "region": "GA"
+    },
+    {
+      "name": "Denver",
+      "country": "US",
+      "region": "CO"
+    },
+    {
+      "name": "Miami",
+      "country": "US",
+      "region": "FL"
+    },
+    {
+      "name": "Minneapolis",
+      "country": "US",
+      "region": "MN"
+    },
+    {
+      "name": "Charlotte",
+      "country": "US",
+      "region": "NC"
+    },
+    {
+      "name": "Raleigh",
+      "country": "US",
+      "region": "NC"
+    },
+    {
+      "name": "Nashville",
+      "country": "US",
+      "region": "TN"
+    },
+    {
+      "name": "Columbus",
+      "country": "US",
+      "region": "OH"
+    },
+    {
+      "name": "Indianapolis",
+      "country": "US",
+      "region": "IN"
+    },
+    {
+      "name": "Detroit",
+      "country": "US",
+      "region": "MI"
+    },
+    {
+      "name": "Portland",
+      "country": "US",
+      "region": "OR"
+    },
+    {
+      "name": "Las Vegas",
+      "country": "US",
+      "region": "NV"
+    },
+    {
+      "name": "Salt Lake City",
+      "country": "US",
+      "region": "UT"
+    },
+    {
+      "name": "Pittsburgh",
+      "country": "US",
+      "region": "PA"
+    },
+    {
+      "name": "Tampa",
+      "country": "US",
+      "region": "FL"
+    },
+    {
+      "name": "Orlando",
+      "country": "US",
+      "region": "FL"
+    },
+    {
+      "name": "Baltimore",
+      "country": "US",
+      "region": "MD"
+    },
+    {
+      "name": "St. Louis",
+      "country": "US",
+      "region": "MO"
+    },
+    {
+      "name": "Kansas City",
+      "country": "US",
+      "region": "MO"
+    },
+    {
+      "name": "Cincinnati",
+      "country": "US",
+      "region": "OH"
+    },
+    {
+      "name": "Cleveland",
+      "country": "US",
+      "region": "OH"
+    },
+    {
+      "name": "Sacramento",
+      "country": "US",
+      "region": "CA"
+    },
+    {
+      "name": "Oakland",
+      "country": "US",
+      "region": "CA"
+    },
+    {
+      "name": "Palo Alto",
+      "country": "US",
+      "region": "CA"
+    },
+    {
+      "name": "Mountain View",
+      "country": "US",
+      "region": "CA"
+    },
+    {
+      "name": "Sunnyvale",
+      "country": "US",
+      "region": "CA"
+    },
+    {
+      "name": "Redmond",
+      "country": "US",
+      "region": "WA"
+    },
+    {
+      "name": "Bellevue",
+      "country": "US",
+      "region": "WA"
+    },
+    {
+      "name": "Irvine",
+      "country": "US",
+      "region": "CA"
+    },
+    {
+      "name": "Boulder",
+      "country": "US",
+      "region": "CO"
+    },
+    {
+      "name": "Plano",
+      "country": "US",
+      "region": "TX"
+    },
+    {
+      "name": "Vancouver",
+      "country": "CA",
+      "region": "BC"
+    },
+    {
+      "name": "Mississauga",
+      "country": "CA",
+      "region": "ON"
+    },
+    {
+      "name": "Brampton",
+      "country": "CA",
+      "region": "ON"
+    },
+    {
+      "name": "Markham",
+      "country": "CA",
+      "region": "ON"
+    },
+    {
+      "name": "Kitchener",
+      "country": "CA",
+      "region": "ON"
+    },
+    {
+      "name": "Vaughan",
+      "country": "CA",
+      "region": "ON"
+    },
+    {
+      "name": "Québec",
+      "country": "CA",
+      "region": "QC"
+    },
+    {
+      "name": "Halifax",
+      "country": "CA",
+      "region": "NS"
+    },
+    {
+      "name": "Winnipeg",
+      "country": "CA",
+      "region": "MB"
+    },
+    {
+      "name": "Burnaby",
+      "country": "CA",
+      "region": "BC"
+    },
+    {
+      "name": "Saskatoon",
+      "country": "CA",
+      "region": "SK"
+    },
+    {
+      "name": "Regina",
+      "country": "CA",
+      "region": "SK"
+    }
   ]
 }

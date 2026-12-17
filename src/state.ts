@@ -9,21 +9,27 @@ export type MergeOpts = {
   okFeeds: Set<string>;
   maxMisses?: number;
   maxAgeDays?: number;
+  /**
+   * Longer limit for the employer's own board (Greenhouse, Lever, Ashby): a job still listed there is
+   * open whatever its posting date says, while aggregated copies (freehire, USAJOBS) go stale.
+   */
+  boardMaxAgeDays?: number;
   /** Drop a carried-over job whose feed has not answered for this long. */
   maxStaleDays?: number;
 };
 
 const DAY = 86_400_000;
+const BOARD_SOURCES = new Set<string>(['greenhouse', 'lever', 'ashby']);
 const ageDays = (iso: string, now: string) => (Date.parse(now) - Date.parse(iso)) / DAY;
 
 /**
  * Combine this run's jobs with the previous output. Seen jobs keep their firstSeen and get
  * lastSeen = now. A previous job missing from a feed that answered gets one miss; at `maxMisses`
  * (2) it is dropped. Jobs from feeds that failed are kept untouched. Jobs posted (or first seen)
- * more than `maxAgeDays` (60) ago are dropped.
+ * more than `maxAgeDays` (60) ago are dropped; jobs from an employer's own board get `boardMaxAgeDays` (180).
  */
 export function mergeRuns(prev: Job[], prevMisses: Misses, current: RawJob[], o: MergeOpts): { jobs: Job[]; misses: Misses } {
-  const { now, okFeeds, maxMisses = 2, maxAgeDays = 60, maxStaleDays = 7 } = o;
+  const { now, okFeeds, maxMisses = 2, maxAgeDays = 60, boardMaxAgeDays = 180, maxStaleDays = 7 } = o;
   const prevById = new Map(prev.map((j) => [j.id, j]));
   const prevByUrl = new Map(prev.map((j) => [canonicalUrl(j.url), j]));
   const seen = new Set<string>();
@@ -45,5 +51,6 @@ export function mergeRuns(prev: Job[], prevMisses: Misses, current: RawJob[], o:
     if (n > 0) misses[p.id] = n;
     jobs.push(p);
   }
-  return { jobs: jobs.filter((j) => ageDays(j.postedAt ?? j.firstSeen, now) <= maxAgeDays), misses };
+  const limit = (j: Job) => (BOARD_SOURCES.has(j.source) ? Math.max(maxAgeDays, boardMaxAgeDays) : maxAgeDays);
+  return { jobs: jobs.filter((j) => ageDays(j.postedAt ?? j.firstSeen, now) <= limit(j)), misses };
 }

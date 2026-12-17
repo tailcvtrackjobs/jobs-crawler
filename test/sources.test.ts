@@ -73,3 +73,40 @@ test('freehire mapper', async () => {
   assert.deepEqual([b.city, b.region, b.country], ['Fort Worth', 'TX', 'US']);
   assert.ok(jobs.every(isNorthAmerican));
 });
+
+test('freehire slices: one query per slice and page, deduped across slices, ignored params refused', async () => {
+  const { fetchFreehireCity, pageQuery, MAX_WINDOW } = await import('../src/sources/freehire.ts');
+  type Slice = import('../src/sources/freehire.ts').FreehireSlice;
+  const city = { name: 'Fort Worth', country: 'US' as const, region: 'TX' };
+  const slices: Slice[] = [
+    { name: 'tech', params: { category: 'backend,devops' } },
+    { name: 'management', params: { role_type: 'people_manager' } },
+  ];
+  const q = new URLSearchParams(pageQuery(city, slices[0], 30, 200, 100));
+  assert.deepEqual(
+    [q.get('cities'), q.get('category'), q.get('open_within_days'), q.get('offset'), q.get('limit'), q.get('sort'), q.get('order')],
+    ['Fort Worth', 'backend,devops', '30', '200', '100', 'created_at', 'desc'],
+  );
+  const job = (slug: string) => ({ public_slug: slug, title: 'T ' + slug, company: 'Acme', url: `https://x.example/${slug}`, countries: ['US'], location: 'Fort Worth, TX' });
+  const seen: string[] = [];
+  const get = async (query: string) => {
+    const p = new URLSearchParams(query);
+    seen.push(`${p.get('category') ?? p.get('role_type')}@${p.get('offset')}`);
+    // "shared" is in both slices; each slice has 150 rows in total, so page 2 is short and ends it.
+    const first = p.get('offset') === '0';
+    const own = p.get('category') ? 'tech' : 'mgr';
+    const rows = first ? [job('shared'), ...Array.from({ length: 99 }, (_, i) => job(`${own}-${i}`))] : Array.from({ length: 50 }, (_, i) => job(`${own}-p2-${i}`));
+    return { data: rows, meta: { total: 150 } };
+  };
+  const jobs = await fetchFreehireCity('t', city, slices, 1000, 30, get);
+  assert.deepEqual(seen, ['backend,devops@0', 'backend,devops@100', 'people_manager@0', 'people_manager@100']);
+  assert.equal(jobs.length, 1 + 99 + 50 + 99 + 50, 'the shared posting is kept once');
+  assert.equal(new Set(jobs.map((j) => j.id)).size, jobs.length);
+
+  const bad = async () => ({ data: [], meta: { ignored_params: [{ param: 'categroy' }] } });
+  await assert.rejects(fetchFreehireCity('t', city, slices, 100, 30, bad), /ignored.*slice tech/);
+  let n = 0;
+  const deep = async () => (n++, { data: Array.from({ length: 100 }, (_, i) => job(`d${n}-${i}`)), meta: { total: 99_999 } });
+  await fetchFreehireCity('t', city, [slices[0]], 50_000, 30, deep);
+  assert.equal(n, MAX_WINDOW / 100, 'never asks past the 10,000-row window');
+});

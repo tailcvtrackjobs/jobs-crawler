@@ -13,7 +13,7 @@ import { fetchGreenhouse } from './sources/greenhouse.ts';
 import { fetchLever } from './sources/lever.ts';
 import { fetchAshby } from './sources/ashby.ts';
 import { fetchUsaJobs } from './sources/usajobs.ts';
-import { fetchFreehireCity, freehireFeed, type FreehireCity } from './sources/freehire.ts';
+import { fetchFreehireCity, freehireFeed, type FreehireCity, type FreehireSlice } from './sources/freehire.ts';
 import { SCHEMA_VERSION, type CompanyBoard, type Job, type RawJob } from './types.ts';
 import { SOURCES } from './sources/info.ts';
 
@@ -85,6 +85,7 @@ async function main() {
     try {
       const jobs = await fetchUsaJobs(env.USAJOBS_KEY, env.USAJOBS_EMAIL, Number(env.USAJOBS_MAX_PAGES ?? 20));
       okFeeds.add('usajobs');
+      stats.fetched += jobs.length;
       raw.push(...jobs.filter(isNorthAmerican));
       console.log(`usajobs: ${jobs.length} jobs`);
     } catch (e) {
@@ -94,12 +95,19 @@ async function main() {
 
   if (env.FREEHIRE_API_TOKEN) {
     const { cities } = JSON.parse(await readFile('data/freehire-cities.json', 'utf8')) as { cities: FreehireCity[] };
-    const perCity = Number(env.FREEHIRE_PER_CITY ?? 1000);
-    const days = Number(env.FREEHIRE_DAYS ?? 14);
+    const { slices } = JSON.parse(await readFile('data/freehire-slices.json', 'utf8')) as { slices: FreehireSlice[] };
+    const perSlice = Number(env.FREEHIRE_PER_SLICE ?? 500);
+    const days = Number(env.FREEHIRE_DAYS ?? 30);
+    // The API allows ~2 requests/second, so this is the slow part of the run: stop starting
+    // cities after the budget. A skipped city is not an answering feed, so its jobs from the
+    // previous run are kept (up to 7 days) instead of counted as missing.
+    const freehireDeadline = Date.now() + Number(env.FREEHIRE_BUDGET_MIN ?? 12) * 60_000;
     let total = 0;
+    let skipped = 0;
     await mapPool(cities, 2, async (c) => {
+      if (Date.now() > freehireDeadline) return void skipped++;
       try {
-        const jobs = await fetchFreehireCity(env.FREEHIRE_API_TOKEN!, c, perCity, days);
+        const jobs = await fetchFreehireCity(env.FREEHIRE_API_TOKEN!, c, slices, perSlice, days);
         okFeeds.add(freehireFeed(c));
         total += jobs.length;
         raw.push(...jobs.filter(isNorthAmerican));
@@ -108,11 +116,12 @@ async function main() {
         console.warn(`  freehire ${c.name} failed: ${(e as Error).message}`);
       }
     });
-    console.log(`freehire: ${total} jobs from ${cities.length} cities`);
+    stats.fetched += total;
+    console.log(`freehire: ${total} jobs from ${cities.length - skipped} of ${cities.length} cities (${slices.length} slices each)${skipped ? `, ${skipped} skipped: over the ${env.FREEHIRE_BUDGET_MIN ?? 12} min budget` : ''}`);
   } else console.log('freehire: skipped (FREEHIRE_API_TOKEN not set)');
 
-  console.log(`north american this run: ${raw.length} of ${stats.fetched} fetched`);
-  const merged = mergeRuns(prev.jobs, prev.misses, raw, { now, okFeeds, maxAgeDays: Number(env.MAX_AGE_DAYS ?? 60) });
+  console.log(`north american this run: ${raw.length} of ${stats.fetched} fetched (boards, USAJOBS and freehire)`);
+  const merged = mergeRuns(prev.jobs, prev.misses, raw, { now, okFeeds, maxAgeDays: Number(env.MAX_AGE_DAYS ?? 60), boardMaxAgeDays: Number(env.BOARD_MAX_AGE_DAYS ?? 180) });
   const jobs = dedupe(merged.jobs);
   const built = shard(jobs, now);
 
